@@ -32,12 +32,14 @@ export class AuthController {
             })
             this.logger.info('User has been registered', { id: user.id })
 
-            res.status(201).json({
-                id: user.id,
+            res.status(201).json({ id: user.id })
+        } catch (err) {
+            const error = err as Error
+            this.logger.error('Error occurred while registering a user', {
+                message: error.message,
+                stack: error.stack,
             })
-        } catch (error) {
-            next(error)
-            return
+            next(err)
         }
     }
 }

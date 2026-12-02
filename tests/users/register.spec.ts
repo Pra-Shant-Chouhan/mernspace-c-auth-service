@@ -90,7 +90,20 @@ describe('POST /auth/register', () => {
             // })
             // expect(user).not.toBeNull()
         })
-        it.todo('it should return user id')
+        it('it should return user id', async () => {
+            //AAA
+
+            // Arrange
+            // userData is defined at describe level
+
+            //Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+            //Assert
+            // console.log("user response comes", response.body)
+            expect(response.body).toHaveProperty('id')
+        })
         it('should assign a customer role', async () => {
             //AAA
 
@@ -124,6 +137,27 @@ describe('POST /auth/register', () => {
             expect(users[0].password).toHaveLength(60) // Ensure that there is one user in the database
             expect(users[0].password).toMatch(/^\$2[aby]\$.{56}$/) // Check if the stored password matches the bcrypt hash format
             // Optionally, you can also check if the stored password matches a hashed version of the original password using a hashing library like bcrypt.
+        })
+        //email exists test
+        it('should return 400 if email already exists', async () => {
+            //1. Arrange
+            // userData is defined at describe level
+
+            //2. Act
+            await request(app).post('/auth/register').send(userData) // Register the user for the first time
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData) // Attempt to register the same user again
+
+            // const users = await userRepository.find();
+
+            //3. Assert
+            expect(response.statusCode).toBe(400)
+            // expect(users).toHaveLength(1) // Ensure that there is still only one user in the database
+            // expect(response.body).toHaveProperty('message')
+            // expect(response.body.message).toBe(
+            //     'Email already exists. Please use a different email.',
+            // )
         })
     })
     describe('fields are missing', () => {})
