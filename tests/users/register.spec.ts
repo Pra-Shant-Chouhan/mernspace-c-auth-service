@@ -21,7 +21,7 @@ describe('POST /auth/register', () => {
         firstName: 'Prashant',
         lastName: 'Chouhan',
         email: 'pch@gmail.com',
-        password: 'Secret',
+        password: 'SecretPassword123',
         role: 'customer',
     }
     beforeAll(async () => {
@@ -157,11 +157,23 @@ describe('POST /auth/register', () => {
             expect(response.statusCode).toBe(400)
             const users = await userRepository.find()
             expect(users).toHaveLength(1) // Ensure no duplicate user was created
-            // expect(response.body).toHaveProperty('message')
-            // expect(response.body.message).toBe(
-            //     'Email already exists. Please use a different email.',
-            // )
         })
     })
-    describe('fields are missing', () => {})
+    describe('fields are missing', () => {
+        it('should return 400 if email is missing', async () => {
+            //1. Arrange
+            const userDataWithoutEmail = { ...userData, email: undefined }
+
+            //2. Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userDataWithoutEmail)
+
+            //3. Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0) // Ensure no user was created
+        })
+    })
 })

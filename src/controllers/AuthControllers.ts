@@ -3,6 +3,8 @@ import type { RegisterUserRequest } from '../types/index.ts'
 import { UserService } from '../services/UserService.ts'
 import type { Logger } from 'winston'
 import { Roles } from '../constants/index.ts'
+import createHttpError from 'http-errors'
+import { validationResult } from 'express-validator'
 
 export class AuthController {
     constructor(
@@ -15,6 +17,10 @@ export class AuthController {
         next: NextFunction,
     ) {
         try {
+            const result = validationResult(req)
+            if (!result.isEmpty()) {
+                return res.status(400).json({ errors: result.array() })
+            }
             const { firstName, lastName, email, password } = req.body
 
             this.logger.debug('New request to register a user', {
@@ -23,6 +29,7 @@ export class AuthController {
                 email,
                 password: '******',
             })
+
             const user = await this.userService.create({
                 firstName,
                 lastName,
