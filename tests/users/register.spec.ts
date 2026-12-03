@@ -175,5 +175,109 @@ describe('POST /auth/register', () => {
             const users = await userRepository.find()
             expect(users).toHaveLength(0) // Ensure no user was created
         })
+        it('should return 400 status code if firstName is missing', async () => {
+            // Arrange
+            const userDataWithoutFirstName = {
+                ...userData,
+                firstName: '',
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userDataWithoutFirstName)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
+        it('should return 400 status code if lastName is missing', async () => {
+            // Arrange
+            const userDataWithoutLastName = {
+                ...userData,
+                lastName: '',
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userDataWithoutLastName)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
+
+        it('should return 400 status code if password is missing', async () => {
+            // Arrange
+            const userDataWithoutPassword = {
+                ...userData,
+                password: '',
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userDataWithoutPassword)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
+    })
+
+    describe('Fields are not in proper format', () => {
+        it('should trim the email field', async () => {
+            // Arrange
+            const userDataTrimmed = {
+                ...userData,
+                email: ' rakesh@mern.space ', // Email with leading and trailing spaces
+            }
+            // Act
+            await request(app).post('/auth/register').send(userDataTrimmed)
+
+            // Assert
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            const user = users[0]
+            expect(user.email).toBe('rakesh@mern.space')
+        })
+        it('should return 400 status code if email is not a valid email', async () => {
+            // Arrange
+            const userDataEmailInvalid = {
+                ...userData,
+                email: 'prc_dd.space', // Invalid email
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userDataEmailInvalid)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
+        it('should return 400 status code if password length is less than 8 chars', async () => {
+            // Arrange
+            const userDataPasswordInvalid = {
+                ...userData,
+                password: 'pass', // less than 8 chars
+            }
+            // Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userDataPasswordInvalid)
+
+            // Assert
+            expect(response.statusCode).toBe(400)
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users).toHaveLength(0)
+        })
     })
 })
