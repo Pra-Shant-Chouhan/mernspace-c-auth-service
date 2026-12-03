@@ -10,6 +10,8 @@ import {
 import app from '../../src/app.ts'
 import { DataSource } from 'typeorm'
 import { AppDataSource } from '../../src/config/data-source.ts'
+import { User } from '../../src/entities/User.ts'
+import logger from '../../src/config/logger.ts'
 // import { truncateTables } from '../utils/index.ts'
 
 describe('POST /auth/register', () => {
@@ -78,7 +80,7 @@ describe('POST /auth/register', () => {
                 .post('/auth/register')
                 .send(userData)
             //3. Assert
-            const userRepository = connection.getRepository('User')
+            const userRepository = connection.getRepository(User)
             const users = await userRepository.find()
             expect(users).toHaveLength(1)
             expect(users[0].email).toBe(userData.email)
@@ -113,7 +115,7 @@ describe('POST /auth/register', () => {
             //Act
             await request(app).post('/auth/register').send(userData)
             //Assert
-            const userRepository = connection.getRepository('User')
+            const userRepository = connection.getRepository(User)
             const users = await userRepository.find()
             expect(users).toHaveLength(1)
             expect(users[0]).toHaveProperty('role')
@@ -129,7 +131,7 @@ describe('POST /auth/register', () => {
                 .send(userData)
             //3. Assert
 
-            const userRepository = connection.getRepository('User')
+            const userRepository = connection.getRepository(User)
             const users = await userRepository.find()
             expect(users).toHaveLength(1)
             // console.log("Stored password:", users[0].password);
@@ -141,19 +143,20 @@ describe('POST /auth/register', () => {
         //email exists test
         it('should return 400 if email already exists', async () => {
             //1. Arrange
-            // userData is defined at describe level
+            // DB is reset in beforeEach, so seed a user with the same email first
+            const userRepository = connection.getRepository(User)
+            await userRepository.save({ ...userData, role: 'customer' })
 
             //2. Act
-            await request(app).post('/auth/register').send(userData) // Register the user for the first time
             const response = await request(app)
                 .post('/auth/register')
-                .send(userData) // Attempt to register the same user again
-
-            // const users = await userRepository.find();
+                .send(userData) // Attempt to register the same email again
+            logger.info('Response body:', response.body) // Log the response body for debugging
 
             //3. Assert
             expect(response.statusCode).toBe(400)
-            // expect(users).toHaveLength(1) // Ensure that there is still only one user in the database
+            const users = await userRepository.find()
+            expect(users).toHaveLength(1) // Ensure no duplicate user was created
             // expect(response.body).toHaveProperty('message')
             // expect(response.body.message).toBe(
             //     'Email already exists. Please use a different email.',
