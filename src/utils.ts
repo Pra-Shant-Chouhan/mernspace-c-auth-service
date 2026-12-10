@@ -1,3 +1,4 @@
+// import { sign } from 'jsonwebtoken';
 export const calculateDiscountedPrice = (
     price: number,
     discountPercentage: number,
@@ -8,3 +9,7 @@ export const calculateDiscountedPrice = (
     const discountAmount = (price * discountPercentage) / 100
     return price - discountAmount
 }
+
+// export const generateRefreshToken = (): string => {
+//     sign("")
+// }

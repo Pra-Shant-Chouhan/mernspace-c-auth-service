@@ -105,6 +105,12 @@ describe('POST /auth/register', () => {
             //Assert
             // console.log("user response comes", response.body)
             expect(response.body).toHaveProperty('id')
+            const userRepository = connection.getRepository(User)
+
+            const users = await userRepository.find()
+            expect((response.body as Record<string, string>).id).toBe(
+                users[0].id,
+            )
         })
         it('should assign a customer role', async () => {
             //AAA
@@ -158,7 +164,36 @@ describe('POST /auth/register', () => {
             const users = await userRepository.find()
             expect(users).toHaveLength(1) // Ensure no duplicate user was created
         })
+
+        it('should return the access token and refresh token inside a cookie', async () => {
+            //1. Arrange
+            // userData is defined at describe level
+
+            //2. Act
+            const response = await request(app)
+                .post('/auth/register')
+                .send(userData)
+
+            //3. Assert
+            interface Headers {
+                'set-cookie'?: string[]
+            }
+            const cookies = (response.headers as Headers)['set-cookie'] || []
+            console.log('Cookies received:', cookies) // Log the cookies for debugging
+            // Express orders attributes as: Max-Age; Path; Expires; HttpOnly; SameSite
+            // so check each attribute independently instead of a fixed order.
+            const accessCookie = cookies.find((c) =>
+                c.startsWith('accessToken='),
+            )
+            expect(accessCookie).toBeDefined()
+            expect(accessCookie).toMatch(/^accessToken=[^;]+;/)
+            expect(accessCookie).toMatch(/Path=\//)
+            expect(accessCookie).toMatch(/HttpOnly/)
+            expect(accessCookie).toMatch(/SameSite=Strict/)
+            // TODO: add refreshToken assertions once refresh tokens are implemented
+        })
     })
+
     describe('fields are missing', () => {
         it('should return 400 if email is missing', async () => {
             //1. Arrange
