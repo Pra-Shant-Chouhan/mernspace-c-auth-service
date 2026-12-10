@@ -60,6 +60,11 @@ export class AuthController {
                 algorithm: 'RS256',
                 issuer: 'auth-service',
             })
+            const refreshToken = sign(payload, Config.REFRESH_TOKEN_SECRET!, {
+                expiresIn: '7 d',
+                algorithm: 'RS256',
+                issuer: 'auth-service',
+            })
             // const accessToken = await this.userService.generateAccessToken(user)
             // const refreshToken = await this.userService.generateRefreshToken(user)
             res.cookie('accessToken', accessToken, {
@@ -68,12 +73,12 @@ export class AuthController {
                 sameSite: 'strict',
                 maxAge: 15 * 60 * 1000, // 15 minutes
             })
-            // res.cookie('refreshToken', refreshToken, {
-            //     httpOnly: true,
-            //     secure: process.env.NODE_ENV === 'production',
-            //     sameSite: 'strict',
-            //     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-            // })
+            res.cookie('refreshToken', refreshToken, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: 'strict',
+                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+            })
             res.status(201).json({ id: user.id })
         } catch (err) {
             const error = err as Error

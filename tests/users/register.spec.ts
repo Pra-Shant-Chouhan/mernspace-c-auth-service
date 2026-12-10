@@ -191,6 +191,14 @@ describe('POST /auth/register', () => {
             expect(accessCookie).toMatch(/HttpOnly/)
             expect(accessCookie).toMatch(/SameSite=Strict/)
             // TODO: add refreshToken assertions once refresh tokens are implemented
+            const refreshCookie = cookies.find((c) =>
+                c.startsWith('refreshToken='),
+            )
+            expect(refreshCookie).toBeDefined()
+            expect(refreshCookie).toMatch(/^refreshToken=[^;]+;/)
+            expect(refreshCookie).toMatch(/Path=\//)
+            expect(refreshCookie).toMatch(/HttpOnly/)
+            expect(refreshCookie).toMatch(/SameSite=Strict/)
         })
     })
 
